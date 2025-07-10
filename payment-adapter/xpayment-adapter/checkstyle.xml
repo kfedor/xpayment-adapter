@@ -1,0 +1,198 @@
+<!--<?xml version="1.0"?>-->
+<!--<!DOCTYPE module PUBLIC-->
+<!--        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"-->
+<!--        "https://checkstyle.org/dtds/configuration_1_3.dtd">-->
+
+<!--&lt;!&ndash;-->
+
+<!--  Checkstyle configuration that checks the sun coding conventions from:-->
+
+<!--    - the Java Language Specification at-->
+<!--      https://docs.oracle.com/javase/specs/jls/se17/html/index.html-->
+
+<!--    - the Sun Code Conventions at https://www.oracle.com/java/technologies/javase/codeconventions-contents.html-->
+
+<!--    - the Javadoc guidelines at-->
+<!--      https://www.oracle.com/technical-resources/articles/java/javadoc-tool.html-->
+
+<!--    - the JDK Api documentation https://docs.oracle.com/en/java/javase/17/-->
+
+<!--    - some best practices-->
+
+<!--  Checkstyle is very configurable. Be sure to read the documentation at-->
+<!--  https://checkstyle.org (or in your downloaded distribution).-->
+
+<!--  Most Checks are configurable, be sure to consult the documentation.-->
+
+<!--  To completely disable a check, just comment it out or delete it from the file.-->
+<!--  To suppress certain violations please review suppression filters.-->
+
+<!--  Finally, it is worth reading the documentation.-->
+
+<!--&ndash;&gt;-->
+
+<!--<module name="Checker">-->
+<!--    &lt;!&ndash;-->
+<!--        If you set the basedir property below, then all reported file-->
+<!--        names will be relative to the specified directory. See-->
+<!--        https://checkstyle.org/config.html#Checker-->
+
+<!--        <property name="basedir" value="${basedir}"/>-->
+<!--    &ndash;&gt;-->
+<!--    <property name="severity" value="error"/>-->
+
+<!--    <property name="fileExtensions" value="java, properties, xml"/>-->
+
+<!--    &lt;!&ndash; Excludes all 'module-info.java' files              &ndash;&gt;-->
+<!--    &lt;!&ndash; See https://checkstyle.org/filefilters/index.html &ndash;&gt;-->
+<!--    <module name="BeforeExecutionExclusionFileFilter">-->
+<!--        <property name="fileNamePattern" value="module\-info\.java$"/>-->
+<!--    </module>-->
+
+<!--    &lt;!&ndash; https://checkstyle.org/filters/suppressionfilter.html &ndash;&gt;-->
+<!--    <module name="SuppressionFilter">-->
+<!--        <property name="file" value="${org.checkstyle.sun.suppressionfilter.config}"-->
+<!--                  default="checkstyle-suppressions.xml" />-->
+<!--        <property name="optional" value="true"/>-->
+<!--    </module>-->
+
+<!--    &lt;!&ndash; Checks that a package-info.java file exists for each package.     &ndash;&gt;-->
+<!--    &lt;!&ndash; See https://checkstyle.org/checks/javadoc/javadocpackage.html#JavadocPackage &ndash;&gt;-->
+<!--    <module name="JavadocPackage"/>-->
+
+<!--    &lt;!&ndash; Checks whether files end with a new line.                        &ndash;&gt;-->
+<!--    &lt;!&ndash; See https://checkstyle.org/checks/misc/newlineatendoffile.html &ndash;&gt;-->
+<!--    <module name="NewlineAtEndOfFile"/>-->
+
+<!--    &lt;!&ndash; Checks that property files contain the same keys.         &ndash;&gt;-->
+<!--    &lt;!&ndash; See https://checkstyle.org/checks/misc/translation.html &ndash;&gt;-->
+<!--    <module name="Translation"/>-->
+
+<!--    &lt;!&ndash; Checks for Size Violations.                    &ndash;&gt;-->
+<!--    &lt;!&ndash; See https://checkstyle.org/checks/sizes/index.html &ndash;&gt;-->
+<!--    <module name="FileLength"/>-->
+<!--    <module name="LineLength">-->
+<!--        <property name="fileExtensions" value="java"/>-->
+<!--    </module>-->
+
+<!--    &lt;!&ndash; Checks for whitespace                               &ndash;&gt;-->
+<!--    &lt;!&ndash; See https://checkstyle.org/checks/whitespace/index.html &ndash;&gt;-->
+<!--    <module name="FileTabCharacter"/>-->
+
+<!--    &lt;!&ndash; Miscellaneous other checks.                   &ndash;&gt;-->
+<!--    &lt;!&ndash; See https://checkstyle.org/checks/misc/index.html &ndash;&gt;-->
+<!--    <module name="RegexpSingleline">-->
+<!--        <property name="format" value="\s+$"/>-->
+<!--        <property name="minimum" value="0"/>-->
+<!--        <property name="maximum" value="0"/>-->
+<!--        <property name="message" value="Line has trailing spaces."/>-->
+<!--    </module>-->
+
+<!--    &lt;!&ndash; Checks for Headers                                &ndash;&gt;-->
+<!--    &lt;!&ndash; See https://checkstyle.org/checks/header/index.html   &ndash;&gt;-->
+<!--    &lt;!&ndash; <module name="Header"> &ndash;&gt;-->
+<!--    &lt;!&ndash;   <property name="headerFile" value="${checkstyle.header.file}"/> &ndash;&gt;-->
+<!--    &lt;!&ndash;   <property name="fileExtensions" value="java"/> &ndash;&gt;-->
+<!--    &lt;!&ndash; </module> &ndash;&gt;-->
+
+<!--    <module name="TreeWalker">-->
+
+<!--        &lt;!&ndash; Checks for Javadoc comments.                     &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/javadoc/index.html &ndash;&gt;-->
+<!--        <module name="InvalidJavadocPosition"/>-->
+<!--        <module name="JavadocMethod"/>-->
+<!--        <module name="JavadocType"/>-->
+<!--        <module name="JavadocVariable"/>-->
+<!--        <module name="JavadocStyle"/>-->
+<!--        <module name="MissingJavadocMethod"/>-->
+
+<!--        &lt;!&ndash; Checks for Naming Conventions.                  &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/naming/index.html &ndash;&gt;-->
+<!--        <module name="ConstantName"/>-->
+<!--        <module name="LocalFinalVariableName"/>-->
+<!--        <module name="LocalVariableName"/>-->
+<!--        <module name="MemberName"/>-->
+<!--        <module name="MethodName"/>-->
+<!--        <module name="PackageName"/>-->
+<!--        <module name="ParameterName"/>-->
+<!--        <module name="StaticVariableName"/>-->
+<!--        <module name="TypeName"/>-->
+
+<!--        &lt;!&ndash; Checks for imports                              &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/imports/index.html &ndash;&gt;-->
+<!--        <module name="AvoidStarImport"/>-->
+<!--        <module name="IllegalImport"/> &lt;!&ndash; defaults to sun.* packages &ndash;&gt;-->
+<!--        <module name="RedundantImport"/>-->
+<!--        <module name="UnusedImports">-->
+<!--            <property name="processJavadoc" value="false"/>-->
+<!--        </module>-->
+
+<!--        &lt;!&ndash; Checks for Size Violations.                    &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/sizes/index.html &ndash;&gt;-->
+<!--        <module name="MethodLength"/>-->
+<!--        <module name="ParameterNumber"/>-->
+
+<!--        &lt;!&ndash; Checks for whitespace                               &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/whitespace/index.html &ndash;&gt;-->
+<!--        <module name="EmptyForIteratorPad"/>-->
+<!--        <module name="GenericWhitespace"/>-->
+<!--        <module name="MethodParamPad"/>-->
+<!--        <module name="NoWhitespaceAfter"/>-->
+<!--        <module name="NoWhitespaceBefore"/>-->
+<!--        <module name="OperatorWrap"/>-->
+<!--        <module name="ParenPad"/>-->
+<!--        <module name="TypecastParenPad"/>-->
+<!--        <module name="WhitespaceAfter"/>-->
+<!--        <module name="WhitespaceAround"/>-->
+
+<!--        &lt;!&ndash; Modifier Checks                                    &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/modifier/index.html &ndash;&gt;-->
+<!--        <module name="ModifierOrder"/>-->
+<!--        <module name="RedundantModifier"/>-->
+
+<!--        &lt;!&ndash; Checks for blocks. You know, those {}'s         &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/blocks/index.html &ndash;&gt;-->
+<!--        <module name="AvoidNestedBlocks"/>-->
+<!--        <module name="EmptyBlock"/>-->
+<!--        <module name="LeftCurly"/>-->
+<!--        <module name="NeedBraces"/>-->
+<!--        <module name="RightCurly"/>-->
+
+<!--        &lt;!&ndash; Checks for common coding problems               &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/coding/index.html &ndash;&gt;-->
+<!--        <module name="EmptyStatement"/>-->
+<!--        <module name="EqualsHashCode"/>-->
+<!--        <module name="HiddenField"/>-->
+<!--        <module name="IllegalInstantiation"/>-->
+<!--        <module name="InnerAssignment"/>-->
+<!--        <module name="MagicNumber"/>-->
+<!--        <module name="MissingSwitchDefault"/>-->
+<!--        <module name="MultipleVariableDeclarations"/>-->
+<!--        <module name="SimplifyBooleanExpression"/>-->
+<!--        <module name="SimplifyBooleanReturn"/>-->
+
+<!--        &lt;!&ndash; Checks for class design                         &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/design/index.html &ndash;&gt;-->
+<!--        <module name="DesignForExtension"/>-->
+<!--        <module name="FinalClass"/>-->
+<!--        <module name="HideUtilityClassConstructor"/>-->
+<!--        <module name="InterfaceIsType"/>-->
+<!--        <module name="VisibilityModifier"/>-->
+
+<!--        &lt;!&ndash; Miscellaneous other checks.                   &ndash;&gt;-->
+<!--        &lt;!&ndash; See https://checkstyle.org/checks/misc/index.html &ndash;&gt;-->
+<!--        <module name="ArrayTypeStyle"/>-->
+<!--        <module name="FinalParameters"/>-->
+<!--        <module name="TodoComment"/>-->
+<!--        <module name="UpperEll"/>-->
+
+<!--        &lt;!&ndash; https://checkstyle.org/filters/suppressionxpathfilter.html &ndash;&gt;-->
+<!--        <module name="SuppressionXpathFilter">-->
+<!--            <property name="file" value="${org.checkstyle.sun.suppressionxpathfilter.config}"-->
+<!--                      default="checkstyle-xpath-suppressions.xml" />-->
+<!--            <property name="optional" value="true"/>-->
+<!--        </module>-->
+
+<!--    </module>-->
+
+<!--</module>-->
