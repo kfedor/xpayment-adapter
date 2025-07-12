@@ -6,8 +6,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class XpaymentAdapterApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(XpaymentAdapterApplication.class, args);
-	}
-
+    /**
+     * Entry point of the xpayment-adapter Spring Boot application.
+     *
+     * @param args command-line arguments
+     */
+     public static void main(String[] args) {
+        SpringApplication.run(XpaymentAdapterApplication.class, args);
+    }
 }
