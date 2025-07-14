@@ -32,7 +32,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Validate & compile with Maven
-        run: ./mvnw clean install --no-transfer-progress
+        run: ./mvnw clean package
 
       - name: Run Checkstyle
         run: ./mvnw checkstyle:check
