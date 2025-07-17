@@ -6,4 +6,3 @@ Spring Boot приложение для обработки платежей.
 - Spring Boot 3.5.3
 - PostgreSQL
 - Kafka
-- WebFlux
