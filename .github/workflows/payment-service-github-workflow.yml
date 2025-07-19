@@ -1,5 +1,8 @@
 name: CI Pipeline
 
+env:
+  PROJECT_DIR: ./payment-service
+
 on:
   push:
     branches:
@@ -22,6 +25,9 @@ jobs:
           cache: maven
 
       - name: Build with Maven
+        working-directory: ${{ env.PROJECT_DIR }}
         run: mvn clean package --file pom.xml
+
       - name: Build Docker image
+        working-directory: ${{ env.PROJECT_DIR }}
         run: docker build -t payment-service .
