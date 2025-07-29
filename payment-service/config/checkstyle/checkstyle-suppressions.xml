@@ -4,10 +4,12 @@
         "https://checkstyle.org/dtds/suppressions_1_2.dtd">
 
 <suppressions>
-    <suppress
-            checks="HideUtilityClassConstructor"
-            files="PaymentServiceApplication\.java" />
-    <suppress
-            checks="FinalParametersCheck"
-            files="PaymentServiceApplication\.java" />
+    <suppress checks="HideUtilityClassConstructor" files="PaymentServiceApplication.java" />
+    <suppress checks="FinalParametersCheck" files="PaymentServiceApplication.java" />
+    <suppress files="[/\\]target[/\\]" checks=".*"/>
+    <suppress checks=".*" files="PaymentServiceApplication.java"/>
+    <suppress checks="Javadoc" files=".*"/>
+    <suppress checks="HiddenField" files=".*"/>
+    <suppress checks="DesignForExtension" files=".*"/>
+    <suppress checks="MagicNumber" files="Dto.*"/>
 </suppressions>

@@ -2,9 +2,15 @@ spring:
   application:
     name: payment-service
   datasource:
-    url: jdbc:postgresql://db:5432/payment_db
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://db:5432/${DB_NAME:payment_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yml
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
 server:
   port: 8080
