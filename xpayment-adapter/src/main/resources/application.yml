@@ -1,0 +1,42 @@
+spring:
+  kafka:
+    bootstrap-servers: kafka:9092
+    trusted-packages: com.iprody.crm.xpayment_adapter.dto
+
+    consumer:
+      group-id: xpayment-adapter
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+    topics:
+      incoming-payments: payment.initiated
+      payment-response: payment.response
+
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+    dlq:
+      queue: payment.request.dlq
+      exchange: payment.exchange
+      routing-key: payment.request.dlq
+
+xpayment:
+  api:
+    base-url: https://api.xpayment.com/v1
+    username: paymentAgentIprody
+    password: iprodyTestPassword0123
+    account-id: XPAY_TEST_123
+    charge-endpoint: /charges
+    headers:
+      authorization: Authorization
+      account: X-Pay-Account
+
+  retry:
+    maxAttempts: 3
+    delayMs: 60000
