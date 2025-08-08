@@ -4,7 +4,7 @@ import com.iprody.crm.xpayment_adapter.dto.ChargeRequestDTO;
 import com.iprody.crm.xpayment_adapter.dto.ChargeResponseDTO;
 import com.iprody.crm.xpayment_adapter.dto.PaymentInitiationRequestDTO;
 import com.iprody.crm.xpayment_adapter.dto.PaymentInitiationResponseDTO;
-import com.iprody.crm.xpayment_adapter.dto.enums.PaymentStatus;
+import com.iprody.crm.xpayment_adapter.dto.enums.ChargeStatus;
 import com.iprody.crm.xpayment_adapter.test_util.DtoFactoryTest;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -34,7 +34,7 @@ class DtoMapperTest {
         PaymentInitiationRequestDTO request = DtoFactoryTest.createRequest();
         ChargeResponseDTO chargeResponse = DtoFactoryTest.createChargeResponse();
 
-        PaymentInitiationResponseDTO paymentInitiationResponseDTO = mapper.toResponseDTO(request, chargeResponse);
+        PaymentInitiationResponseDTO paymentInitiationResponseDTO = mapper.toResponseDTO(chargeResponse, request.guid(), request.inquiryRefId());
 
         assertThat(paymentInitiationResponseDTO).isNotNull();
         assertThat(paymentInitiationResponseDTO.guid()).isEqualTo(request.guid());
@@ -42,6 +42,6 @@ class DtoMapperTest {
         assertThat(paymentInitiationResponseDTO.amount()).isEqualTo(chargeResponse.getAmount());
         assertThat(paymentInitiationResponseDTO.currency()).isEqualTo(chargeResponse.getCurrency());
         assertThat(paymentInitiationResponseDTO.transactionRefId()).isEqualTo(chargeResponse.getId());
-        assertThat(paymentInitiationResponseDTO.status()).isEqualTo(PaymentStatus.PENDING);
+        assertThat(paymentInitiationResponseDTO.status()).isEqualTo(ChargeStatus.PROCESSING);
     }
 }

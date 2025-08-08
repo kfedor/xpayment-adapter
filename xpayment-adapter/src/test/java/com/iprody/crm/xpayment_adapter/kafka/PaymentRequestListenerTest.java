@@ -37,7 +37,7 @@ public class PaymentRequestListenerTest {
         listener.listen(request);
 
         verify(xPaymentApiServiceImpl).initiatePayment(request);
-        verify(kafkaResponseProducer).sendResponse(request, chargeResponse);
+        verify(kafkaResponseProducer).sendResponse(chargeResponse, request.guid(), request.inquiryRefId());
     }
 
     @Test
@@ -48,6 +48,6 @@ public class PaymentRequestListenerTest {
 
         listener.listen(request);
 
-        verify(kafkaResponseProducer, never()).sendResponse(any(), any());
+        verify(kafkaResponseProducer, never()).sendResponse(any(), any(), any());
     }
 }

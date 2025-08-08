@@ -28,10 +28,11 @@ public record PaymentInitiationRequestDTO(
         @NotBlank
         String customer,
 
-        @NotBlank
-        String order,
+        @NotNull
+        UUID order,
 
         @NotBlank
         @Email
         String receiptEmail
-) {}
+) {
+}

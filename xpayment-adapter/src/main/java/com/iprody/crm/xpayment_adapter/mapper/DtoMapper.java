@@ -9,6 +9,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Mapper(componentModel = "spring")
 public interface DtoMapper {
@@ -21,11 +22,11 @@ public interface DtoMapper {
     @Mapping(target = "amount", source = "amount", qualifiedByName = "toString")
     ChargeRequestDTO toChargeRequestDTO(PaymentInitiationRequestDTO request);
 
-    @Mapping(target = "guid", source = "request.guid")
-    @Mapping(target = "inquiryRefId", source = "request.inquiryRefId")
+    @Mapping(target = "guid", source = "requestDtoGuid")
+    @Mapping(target = "inquiryRefId", source = "requestDtoInquiryRefId")
     @Mapping(target = "amount", source = "response.amount")
     @Mapping(target = "currency", source = "response.currency")
     @Mapping(target = "transactionRefId", source = "response.id")
-    @Mapping(target = "status", constant = "PENDING")
-    PaymentInitiationResponseDTO toResponseDTO(PaymentInitiationRequestDTO request, ChargeResponseDTO response);
+    @Mapping(target = "status", constant = "PROCESSING")
+    PaymentInitiationResponseDTO toResponseDTO(ChargeResponseDTO response, UUID requestDtoGuid, UUID requestDtoInquiryRefId);
 }

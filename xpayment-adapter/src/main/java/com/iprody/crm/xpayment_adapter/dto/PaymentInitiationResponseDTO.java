@@ -1,6 +1,6 @@
 package com.iprody.crm.xpayment_adapter.dto;
 
-import com.iprody.crm.xpayment_adapter.dto.enums.PaymentStatus;
+import com.iprody.crm.xpayment_adapter.dto.enums.ChargeStatus;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -11,6 +11,6 @@ public record PaymentInitiationResponseDTO(
         BigDecimal amount,
         String currency,
         UUID transactionRefId,
-        PaymentStatus status
+        ChargeStatus status
 ) {
 }

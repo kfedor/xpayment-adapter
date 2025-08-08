@@ -24,7 +24,7 @@ public class PaymentRequestListener {
         try {
             log.info("Received payment request: {}", requestDto);
             ChargeResponseDTO chargeResponseDTO = xPaymentApiServiceImpl.initiatePayment(requestDto);
-            kafkaResponseProducer.sendResponse(requestDto, chargeResponseDTO);
+            kafkaResponseProducer.sendResponse(chargeResponseDTO, requestDto.guid(), requestDto.inquiryRefId());
         } catch (Exception ex) {
             log.error("Failed to process payment request after retries: {}", requestDto, ex);
         }

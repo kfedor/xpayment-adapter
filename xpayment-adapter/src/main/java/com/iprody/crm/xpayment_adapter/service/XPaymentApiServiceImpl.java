@@ -5,16 +5,17 @@ import com.iprody.crm.xpayment_adapter.dto.ChargeRequestDTO;
 import com.iprody.crm.xpayment_adapter.dto.ChargeResponseDTO;
 import com.iprody.crm.xpayment_adapter.dto.PaymentInitiationRequestDTO;
 import com.iprody.crm.xpayment_adapter.dto.enums.ChargeStatus;
+import com.iprody.crm.xpayment_adapter.entity.PendingPaymentEntity;
 import com.iprody.crm.xpayment_adapter.mapper.DtoMapper;
+import com.iprody.crm.xpayment_adapter.mapper.PendingPaymentMapper;
 import com.iprody.crm.xpayment_adapter.rabbitmq.DlqSender;
-import jakarta.validation.Valid;
+import com.iprody.crm.xpayment_adapter.repository.XPaymentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Recover;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -22,19 +23,21 @@ import java.util.Map;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Validated
 public class XPaymentApiServiceImpl implements XPaymentApiService {
 
     private final DtoMapper dtoMapper;
     private final XPaymentClient xPaymentClient;
     private final DlqSender dlqSender;
+    private final XPaymentRepository xPaymentRepository;
+    private final PendingPaymentMapper pendingPaymentMapper;
 
     @Retryable(
             retryFor = RuntimeException.class,
             maxAttemptsExpression = "${spring.xpayment.retry.maxAttempts}",
             backoff = @Backoff(delayExpression = "${spring.xpayment.retry.backoff}")
     )
-    public ChargeResponseDTO initiatePayment(@Valid PaymentInitiationRequestDTO requestDTO) {
+    @Override
+    public ChargeResponseDTO initiatePayment(PaymentInitiationRequestDTO requestDTO) {
         log.info("Initiating payment for order with guid: {}", requestDTO.guid());
 
         ChargeRequestDTO chargeRequestDTO = dtoMapper.toChargeRequestDTO(requestDTO);
@@ -45,6 +48,11 @@ public class XPaymentApiServiceImpl implements XPaymentApiService {
                 chargeResponseDTO.getOrder(),
                 chargeResponseDTO.getStatus(),
                 chargeResponseDTO.getId());
+
+        PendingPaymentEntity pendingPaymentEntity =
+                pendingPaymentMapper.toPendingPaymentEntity(chargeResponseDTO, requestDTO);
+
+        xPaymentRepository.save(pendingPaymentEntity);
 
         return chargeResponseDTO;
     }
@@ -63,7 +71,7 @@ public class XPaymentApiServiceImpl implements XPaymentApiService {
                 .createdAt(null)
                 .chargedAt(null)
                 .customer(null)
-                .order(requestDTO.guid().toString())
+                .order(requestDTO.guid())
                 .receiptEmail(null)
                 .status(ChargeStatus.FAILED)
                 .metadata(Map.of("retries", "exceeded", "reason", ex.getClass().getSimpleName()))

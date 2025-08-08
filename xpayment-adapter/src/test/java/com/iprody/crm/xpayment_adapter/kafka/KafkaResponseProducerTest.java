@@ -41,13 +41,13 @@ public class KafkaResponseProducerTest {
         ChargeResponseDTO chargeResponseDTO = DtoFactoryTest.createChargeResponse();
         PaymentInitiationResponseDTO responseDTO = DtoFactoryTest.createResponse();
 
-        when(dtoMapper.toResponseDTO(requestDTO, chargeResponseDTO)).thenReturn(responseDTO);
+        when(dtoMapper.toResponseDTO(chargeResponseDTO, requestDTO.guid(), requestDTO.inquiryRefId())).thenReturn(responseDTO);
         when(kafkaProperties.getTopics()).thenReturn(topics);
         when(topics.getPaymentResponse()).thenReturn(paymentResponse);
 
-        producer.sendResponse(requestDTO, chargeResponseDTO);
+        producer.sendResponse(chargeResponseDTO, requestDTO.guid(), requestDTO.inquiryRefId());
 
-        verify(dtoMapper).toResponseDTO(requestDTO, chargeResponseDTO);
+        verify(dtoMapper).toResponseDTO(chargeResponseDTO, requestDTO.guid(), requestDTO.inquiryRefId());
         verify(kafkaTemplate).send(
                 eq(paymentResponse),
                 eq(responseDTO.guid().toString()),

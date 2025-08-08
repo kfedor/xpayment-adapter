@@ -13,6 +13,8 @@ import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.util.UUID;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -45,4 +47,17 @@ public class XPaymentClient {
                 });
     }
 
+    public ChargeResponseDTO getChargeById(UUID initialChargeResponseDtoId) {
+        log.info("Get charge from X Payment API: {}", initialChargeResponseDtoId);
+
+        return webClient.get()
+                .uri(xPaymentApiProperties.getChargeStatusEndpoint(), initialChargeResponseDtoId)
+                .header(xPaymentApiProperties.getHeaders().getAuthorization(), xPaymentApiProperties.getBasicAuthHeader())
+                .header(xPaymentApiProperties.getHeaders().getAccount(), xPaymentApiProperties.getAccountId())
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, this::handleXPaymentError)
+                .bodyToMono(ChargeResponseDTO.class)
+                .doOnError(error -> log.error("Error calling X Payment API (GET): {}", error.getMessage()))
+                .block();
+    }
 }

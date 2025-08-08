@@ -2,7 +2,6 @@ package com.iprody.crm.xpayment_adapter.client;
 
 import com.iprody.crm.xpayment_adapter.dto.ChargeRequestDTO;
 import com.iprody.crm.xpayment_adapter.dto.ChargeResponseDTO;
-import com.iprody.crm.xpayment_adapter.dto.enums.ChargeStatus;
 import com.iprody.crm.xpayment_adapter.exceptions.ChargeFailedException;
 import com.iprody.crm.xpayment_adapter.properties.XPaymentApiProperties;
 import com.iprody.crm.xpayment_adapter.test_util.DtoFactoryTest;
@@ -17,6 +16,7 @@ import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.util.UUID;
 import java.util.function.Function;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -44,6 +44,9 @@ public class XPaymentClientTest {
     private WebClient.ResponseSpec responseSpec;
 
     @Mock
+    private WebClient.RequestHeadersUriSpec requestHeadersUriSpec;
+
+    @Mock
     private XPaymentApiProperties properties;
 
     @Mock
@@ -57,6 +60,7 @@ public class XPaymentClientTest {
         ChargeRequestDTO chargeRequest = DtoFactoryTest.createChargeRequest();
         ChargeResponseDTO expectedChargeResponse = DtoFactoryTest.createChargeResponse();
 
+        when(properties.getChargeEndpoint()).thenReturn("/charges");
         mockXPaymentApiProperties();
 
         mockWebClientRequestChain();
@@ -66,18 +70,19 @@ public class XPaymentClientTest {
         ChargeResponseDTO actualChargeResponse = xPaymentClient.createCharge(chargeRequest);
 
         assertThat(actualChargeResponse).isNotNull();
-        assertThat(actualChargeResponse.getAmount()).isEqualByComparingTo("111.22");
-        assertThat(actualChargeResponse.getCurrency()).isEqualTo("USD");
-        assertThat(actualChargeResponse.getCustomer()).isEqualTo("Test Customer");
-        assertThat(actualChargeResponse.getOrder()).isEqualTo("Test Order");
-        assertThat(actualChargeResponse.getReceiptEmail()).isEqualTo("test@email.com");
-        assertThat(actualChargeResponse.getStatus()).isEqualTo(ChargeStatus.PROCESSING);
+        assertThat(actualChargeResponse.getAmount()).isEqualByComparingTo(expectedChargeResponse.getAmount());
+        assertThat(actualChargeResponse.getCurrency()).isEqualTo(expectedChargeResponse.getCurrency());
+        assertThat(actualChargeResponse.getCustomer()).isEqualTo(expectedChargeResponse.getCustomer());
+        assertThat(actualChargeResponse.getOrder()).isEqualTo(expectedChargeResponse.getOrder());
+        assertThat(actualChargeResponse.getReceiptEmail()).isEqualTo(expectedChargeResponse.getReceiptEmail());
+        assertThat(actualChargeResponse.getStatus()).isEqualTo(expectedChargeResponse.getStatus());
     }
 
     @Test
     void createChargeShouldThrowExceptionWhenXPaymentApiReturnsError() {
         ChargeRequestDTO chargeRequest = DtoFactoryTest.createChargeRequest();
 
+        when(properties.getChargeEndpoint()).thenReturn("/charges");
         mockXPaymentApiProperties();
 
         mockWebClientRequestChain();
@@ -98,8 +103,57 @@ public class XPaymentClientTest {
                 .hasMessageContaining("X Payment API error: Payment provider is unavailable.");
     }
 
+    @Test
+    void getChargeByIdShouldReturnChargeResponseDtoByIdWhenItExists() {
+        ChargeResponseDTO expectedResponse = DtoFactoryTest.createChargeResponse();
+        UUID chargeId = expectedResponse.getId();
+
+        when(properties.getChargeStatusEndpoint()).thenReturn("/charges/{id}");
+        mockXPaymentApiProperties();
+
+        when(webClient.get()).thenReturn(requestHeadersUriSpec);
+        when(requestHeadersUriSpec.uri("/charges/{id}", chargeId)).thenReturn(requestHeadersSpec);
+        when(requestHeadersSpec.header("Authorization", "Basic Auth")).thenReturn(requestHeadersSpec);
+        when(requestHeadersSpec.header("X-Pay-Account", "Account token")).thenReturn(requestHeadersSpec);
+        when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
+        when(responseSpec.onStatus(any(), any())).thenReturn(responseSpec);
+        when(responseSpec.bodyToMono(ChargeResponseDTO.class)).thenReturn(Mono.just(expectedResponse));
+
+        ChargeResponseDTO actualResponse = xPaymentClient.getChargeById(chargeId);
+
+        assertThat(actualResponse).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    void getChargeByIdShouldThrowExceptionWhenXPaymentApiReturnsError() {
+        UUID chargeId = UUID.randomUUID();
+
+        when(properties.getChargeStatusEndpoint()).thenReturn("/charges/{id}");
+        mockXPaymentApiProperties();
+
+        when(webClient.get()).thenReturn(requestHeadersUriSpec);
+        when(requestHeadersUriSpec.uri("/charges/{id}", chargeId)).thenReturn(requestHeadersSpec);
+        when(requestHeadersSpec.header("Authorization", "Basic Auth")).thenReturn(requestHeadersSpec);
+        when(requestHeadersSpec.header("X-Pay-Account", "Account token")).thenReturn(requestHeadersSpec);
+        when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
+
+        when(responseSpec.onStatus(any(), any()))
+                .thenAnswer(invocation -> {
+                    Function<ClientResponse, Mono<? extends Throwable>> errorHandler = invocation.getArgument(1);
+                    ClientResponse fakeResponse = mock(ClientResponse.class);
+                    when(fakeResponse.statusCode()).thenReturn(HttpStatus.BAD_REQUEST);
+                    when(fakeResponse.bodyToMono(String.class)).thenReturn(Mono.just("Payment provider is unavailable."));
+                    Mono<?> monoError = errorHandler.apply(fakeResponse);
+                    when(responseSpec.bodyToMono(ChargeResponseDTO.class)).thenReturn((Mono<ChargeResponseDTO>) monoError);
+                    return responseSpec;
+                });
+
+        assertThatThrownBy(() -> xPaymentClient.getChargeById(chargeId))
+                .isInstanceOf(ChargeFailedException.class)
+                .hasMessageContaining("X Payment API error: Payment provider is unavailable.");
+    }
+
     private void mockXPaymentApiProperties() {
-        when(properties.getChargeEndpoint()).thenReturn("/charges");
         when(properties.getHeaders()).thenReturn(headers);
         when(headers.getAuthorization()).thenReturn("Authorization");
         when(headers.getAccount()).thenReturn("X-Pay-Account");

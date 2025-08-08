@@ -5,7 +5,6 @@ import com.iprody.crm.xpayment_adapter.dto.ChargeResponseDTO;
 import com.iprody.crm.xpayment_adapter.dto.PaymentInitiationRequestDTO;
 import com.iprody.crm.xpayment_adapter.dto.PaymentInitiationResponseDTO;
 import com.iprody.crm.xpayment_adapter.dto.enums.ChargeStatus;
-import com.iprody.crm.xpayment_adapter.dto.enums.PaymentStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -21,7 +20,7 @@ public class DtoFactoryTest {
                 new BigDecimal("111.22"),
                 "USD",
                 "Test Customer",
-                "Test Order",
+                UUID.randomUUID(),
                 "test@email.com"
         );
     }
@@ -33,7 +32,7 @@ public class DtoFactoryTest {
                 new BigDecimal("111.22"),
                 "USD",
                 UUID.randomUUID(),
-                PaymentStatus.PENDING
+                ChargeStatus.PROCESSING
         );
     }
 
@@ -42,7 +41,7 @@ public class DtoFactoryTest {
                 new BigDecimal("111.22").toString(),
                 "USD",
                 "Test Customer",
-                "Test Order",
+                UUID.randomUUID(),
                 "test@email.com"
         );
     }
@@ -56,9 +55,25 @@ public class DtoFactoryTest {
                 Instant.now(),
                 Instant.now(),
                 "Test Customer",
-                "Test Order",
+                UUID.randomUUID(),
                 "test@email.com",
                 ChargeStatus.PROCESSING,
+                Map.of("key", "value")
+        );
+    }
+
+    public static ChargeResponseDTO createChargeResponse(UUID id, String status) {
+        return new ChargeResponseDTO(
+                id,
+                new BigDecimal("111.22"),
+                "USD",
+                new BigDecimal("111.22"),
+                Instant.now(),
+                Instant.now(),
+                "Test Customer",
+                UUID.randomUUID(),
+                "test@email.com",
+                ChargeStatus.valueOf(status),
                 Map.of("key", "value")
         );
     }

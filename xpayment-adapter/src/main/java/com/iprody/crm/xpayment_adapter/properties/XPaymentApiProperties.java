@@ -18,6 +18,7 @@ public class XPaymentApiProperties {
     private String password;
     private String accountId;
     private String chargeEndpoint;
+    private String chargeStatusEndpoint;
     private Headers headers;
 
     public String getBasicAuthHeader() {

@@ -21,7 +21,7 @@ public class ChargeResponseDTO {
     private final Instant createdAt;
     private final Instant chargedAt;
     private final String customer;
-    private final String order;
+    private final UUID order;
     private final String receiptEmail;
     private final ChargeStatus status;
     private final Map<String, String> metadata;
