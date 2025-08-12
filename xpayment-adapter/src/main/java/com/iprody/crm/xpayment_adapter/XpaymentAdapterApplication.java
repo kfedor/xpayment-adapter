@@ -1,5 +1,6 @@
 package com.iprody.crm.xpayment_adapter;
 
+import com.iprody.crm.xpayment_adapter.properties.AppProperties;
 import com.iprody.crm.xpayment_adapter.properties.KafkaProperties;
 import com.iprody.crm.xpayment_adapter.properties.RabbitMQProperties;
 import com.iprody.crm.xpayment_adapter.properties.XPaymentApiProperties;
@@ -11,7 +12,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @EnableConfigurationProperties({
         KafkaProperties.class,
         RabbitMQProperties.class,
-        XPaymentApiProperties.class
+        XPaymentApiProperties.class,
+        AppProperties.class
 })
 public class XpaymentAdapterApplication {
 

@@ -38,10 +38,13 @@ public class XPaymentApiServiceImpl implements XPaymentApiService {
     )
     @Override
     public ChargeResponseDTO initiatePayment(PaymentInitiationRequestDTO requestDTO) {
-        log.info("Initiating payment for order with guid: {}", requestDTO.guid());
+        log.info("Initiating payment: guid={}, order={}", requestDTO.guid(), requestDTO.order());
+
+        if (log.isTraceEnabled()) {
+            log.trace("Initiating payment — full payload: {}", requestDTO);
+        }
 
         ChargeRequestDTO chargeRequestDTO = dtoMapper.toChargeRequestDTO(requestDTO);
-
         ChargeResponseDTO chargeResponseDTO = xPaymentClient.createCharge(chargeRequestDTO);
 
         log.info("Received response for order: {}, status = {}, chargeId = {}",
@@ -51,7 +54,6 @@ public class XPaymentApiServiceImpl implements XPaymentApiService {
 
         PendingPaymentEntity pendingPaymentEntity =
                 pendingPaymentMapper.toPendingPaymentEntity(chargeResponseDTO, requestDTO);
-
         xPaymentRepository.save(pendingPaymentEntity);
 
         return chargeResponseDTO;

@@ -31,6 +31,5 @@ public class XPaymentApiProperties {
     public static class Headers {
         private String authorization;
         private String account;
-
     }
 }

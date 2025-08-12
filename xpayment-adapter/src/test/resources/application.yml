@@ -40,6 +40,12 @@ spring:
     enabled: false
 
 xpayment:
+  service:
+    name: xpayment-adapter
+    label: service-name
+  trace-id:
+    header: X-Trace-Id
+    mdc-key: traceId
   api:
     base-url: https://api.xpayment.com/v1
     username: paymentAgentIprody

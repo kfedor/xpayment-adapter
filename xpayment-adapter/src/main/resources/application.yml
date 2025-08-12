@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: xpayment-adapter
   kafka:
     bootstrap-servers: kafka:9092
     trusted-packages: com.iprody.crm.xpayment_adapter.dto
@@ -9,6 +11,10 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        interceptor.classes: com.iprody.crm.xpayment_adapter.kafka.mdc.TraceIdProducerInterceptor
+        trace.header: ${xpayment.trace-id.header}
+        trace.mdcKey: ${xpayment.trace-id.mdc-key}
     topics:
       incoming-payments: payment.initiated
       payment-response: payment.response
@@ -53,7 +59,17 @@ xpayment:
       account: X-Pay-Account
   schedule:
     delay: 60000
-
   retry:
     maxAttempts: 3
     delayMs: 60000
+  service:
+    name: xpayment-adapter
+    label: service-name
+  trace-id:
+    header: X-Trace-Id
+    mdc-key: traceId
+
+logging:
+  level:
+    root: INFO
+    org.springframework: WARN

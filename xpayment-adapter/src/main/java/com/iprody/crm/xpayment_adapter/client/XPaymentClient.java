@@ -24,9 +24,9 @@ public class XPaymentClient {
     private final XPaymentApiProperties xPaymentApiProperties;
 
     public ChargeResponseDTO createCharge(ChargeRequestDTO chargeRequestDTO) {
-        log.info("Sending charge request to X Payment API: {}", chargeRequestDTO);
+        log.info("Sending charge request to X Payment API.");
 
-        return webClient.post()
+        ChargeResponseDTO responseDTO = webClient.post()
                 .uri(xPaymentApiProperties.getChargeEndpoint())
                 .contentType(MediaType.APPLICATION_JSON)
                 .header(xPaymentApiProperties.getHeaders().getAuthorization(), xPaymentApiProperties.getBasicAuthHeader())
@@ -35,8 +35,12 @@ public class XPaymentClient {
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, this::handleXPaymentError)
                 .bodyToMono(ChargeResponseDTO.class)
-                .doOnError(error -> log.error("Error calling X Payment API: {}", error.getMessage()))
                 .block();
+
+        log.info("X Payment API response: order={}, status={}, chargeId={}",
+                responseDTO.getOrder(), responseDTO.getStatus(), responseDTO.getId());
+
+        return responseDTO;
     }
 
     private Mono<? extends Throwable> handleXPaymentError(ClientResponse response) {
@@ -48,7 +52,7 @@ public class XPaymentClient {
     }
 
     public ChargeResponseDTO getChargeById(UUID initialChargeResponseDtoId) {
-        log.info("Get charge from X Payment API: {}", initialChargeResponseDtoId);
+        log.info("Requesting charge status for ID={}", initialChargeResponseDtoId);
 
         return webClient.get()
                 .uri(xPaymentApiProperties.getChargeStatusEndpoint(), initialChargeResponseDtoId)
@@ -57,7 +61,6 @@ public class XPaymentClient {
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, this::handleXPaymentError)
                 .bodyToMono(ChargeResponseDTO.class)
-                .doOnError(error -> log.error("Error calling X Payment API (GET): {}", error.getMessage()))
                 .block();
     }
 }

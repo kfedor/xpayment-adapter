@@ -1,5 +1,6 @@
 package com.iprody.crm.xpayment_adapter.config;
 
+import com.iprody.crm.xpayment_adapter.config.logging.MdcRecordInterceptor;
 import com.iprody.crm.xpayment_adapter.dto.PaymentInitiationRequestDTO;
 import com.iprody.crm.xpayment_adapter.properties.KafkaProperties;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ import java.util.Map;
 public class KafkaConsumerConfig {
 
     private final KafkaProperties kafkaProperties;
+    private final MdcRecordInterceptor mdcRecordInterceptor;
 
     @Bean
     public ConsumerFactory<String, PaymentInitiationRequestDTO> consumerFactory() {
@@ -43,6 +45,7 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, PaymentInitiationRequestDTO> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory());
+        factory.setRecordInterceptor(mdcRecordInterceptor);
         return factory;
     }
 }
