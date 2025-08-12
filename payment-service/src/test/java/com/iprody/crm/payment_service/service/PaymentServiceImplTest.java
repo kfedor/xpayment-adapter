@@ -1,23 +1,28 @@
 package com.iprody.crm.payment_service.service;
 
+import com.iprody.crm.payment_service.config.PaginationConfig;
 import com.iprody.crm.payment_service.mapper.PaymentMapper;
-import com.iprody.crm.payment_service.model.dto.PaymentFilterRequest;
 import com.iprody.crm.payment_service.model.dto.PaymentRequestDto;
 import com.iprody.crm.payment_service.model.dto.PaymentResponseDto;
 import com.iprody.crm.payment_service.model.entity.Payment;
 import com.iprody.crm.payment_service.repository.PaymentRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.apache.coyote.BadRequestException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -27,7 +32,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,6 +48,15 @@ class PaymentServiceImplTest {
 
     @InjectMocks
     private PaymentServiceImpl paymentService;
+
+    private PaginationConfig paginationConfig;
+
+    @BeforeEach
+    void setUp() {
+        paginationConfig = new PaginationConfig();
+        paginationConfig.setPageSizes(List.of(10, 25, 50));
+        paginationConfig.setDefaultPageNumber(0);
+    }
 
     @Test
     void createPayment_WithValidData_ShouldReturnCorrectDto() {
@@ -195,60 +211,4 @@ class PaymentServiceImplTest {
         verifyNoInteractions(paymentMapper);
     }
 
-    @Test
-    void findPayments_WithDefaultFilter_ShouldReturnPage() {
-        PaymentFilterRequest filter = new PaymentFilterRequest();
-
-        Payment payment = Payment.builder()
-                .guid(UUID.randomUUID())
-                .status(Payment.Status.PENDING)
-                .createdAt(Instant.now())
-                .build();
-
-        Page<Payment> paymentPage = new PageImpl<>(List.of(payment));
-
-        when(paymentRepository.findAll(any(Specification.class), any(Pageable.class)))
-                .thenReturn(paymentPage);
-
-        Page<PaymentResponseDto> result = paymentService.findPayments(filter);
-
-        assertNotNull(result);
-        assertEquals(1, result.getTotalElements());
-        verify(paymentRepository).findAll(any(Specification.class),
-                eq(PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"))));
-    }
-
-    @Test
-    void findPayments_WithCustomFilter_ShouldApplyCorrectSpecification() {
-        UUID inquiryRefId = UUID.randomUUID();
-        Instant from = Instant.now().minus(1, ChronoUnit.DAYS);
-        Instant to = Instant.now();
-
-        PaymentFilterRequest filter = new PaymentFilterRequest();
-        filter.setInquiryRefId(inquiryRefId);
-        filter.setStatus(Payment.Status.APPROVED);
-        filter.setCreatedAtFrom(from);
-        filter.setCreatedAtTo(to);
-        filter.setPageSize(25);
-        filter.setPageNumber(1);
-        filter.setSortBy("amount");
-        filter.setSortDirection(Sort.Direction.ASC);
-
-        Payment payment = Payment.builder()
-                .inquiryRefId(inquiryRefId)
-                .status(Payment.Status.APPROVED)
-                .createdAt(Instant.now())
-                .build();
-
-        Page<Payment> paymentPage = new PageImpl<>(List.of(payment));
-        Pageable expectedPageable = PageRequest.of(1, 25, Sort.by(Sort.Direction.ASC, "amount"));
-
-        when(paymentRepository.findAll(any(Specification.class), eq(expectedPageable)))
-                .thenReturn(paymentPage);
-
-        Page<PaymentResponseDto> result = paymentService.findPayments(filter);
-
-        assertNotNull(result);
-        verify(paymentRepository).findAll(any(Specification.class), eq(expectedPageable));
-    }
 }

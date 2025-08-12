@@ -23,7 +23,9 @@ services:
       - "8443:8443"
       - "5005:5005"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/payment_db
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_ENABLED=false
     networks:
       - backend-network
 
@@ -36,6 +38,26 @@ services:
     ports:
       - "8090:8080"
     command: [ "start-dev" ]
+    networks:
+      - backend-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_ENABLE_KRAFT: "true"
+      KAFKA_BROKER_ID: 1
+    healthcheck:
+      test: [ "CMD-SHELL", "kafka-topics --bootstrap-server kafka:9092 --list || exit 1" ]
+      interval: 5s
+      timeout: 10s
+      retries: 5
     networks:
       - backend-network
 

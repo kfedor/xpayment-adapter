@@ -1,6 +1,5 @@
 package com.iprody.crm.payment_service.repository.specification;
 
-import com.iprody.crm.payment_service.model.dto.PaymentFilterRequest;
 import com.iprody.crm.payment_service.model.entity.Payment;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -14,59 +13,94 @@ public final class PaymentSpecifications {
     }
 
     public static Specification<Payment> hasGuid(final UUID guid) {
-        return (root, query, cb) -> guid == null
+        return (root, query, criteriaBuilder) -> guid == null
                 ? null
-                : cb.equal(root.get("guid"), guid);
+                : criteriaBuilder.equal(root.get("guid"), guid);
     }
 
     public static Specification<Payment> hasInquiryRefId(
             final UUID inquiryRefId) {
-        return (root, query, cb) -> inquiryRefId == null
+        return (root, query, criteriaBuilder) -> inquiryRefId == null
                 ? null
-                : cb.equal(root.get("inquiryRefId"), inquiryRefId);
+                : criteriaBuilder.equal(root.get("inquiryRefId"), inquiryRefId);
     }
 
     public static Specification<Payment> hasStatus(
             final Payment.Status status) {
-        return (root, query, cb) -> status == null
+        return (root, query, criteriaBuilder) -> status == null
                 ? null
-                : cb.equal(root.get("status"), status);
+                : criteriaBuilder.equal(root.get("status"), status);
     }
 
-    public static Specification<Payment> createdAtBetween(
-            final Instant from,
-            final Instant to) {
-        return (root, query, cb) -> {
-            if (from == null && to == null) {
+    public static Specification<Payment> createdAtBetweenExclusive(
+            final Instant after,
+            final Instant before) {
+        return (root, query, criteriaBuilder) -> {
+            if (after == null && before == null) {
                 return null;
             }
-            if (from == null) {
-                return cb.lessThanOrEqualTo(root.get("createdAt"), to);
+
+            if (after == null) {
+                return criteriaBuilder.lessThan(root.get("createdAt"), before);
             }
-            if (to == null) {
-                return cb.greaterThanOrEqualTo(root.get("createdAt"), from);
+            if (before == null) {
+                return criteriaBuilder
+                        .greaterThan(root.get("createdAt"), after);
             }
-            return cb.between(root.get("createdAt"), from, to);
+
+            return criteriaBuilder.and(
+                    criteriaBuilder.greaterThan(root.get("createdAt"), after),
+                    criteriaBuilder.lessThan(root.get("createdAt"), before)
+            );
+        };
+    }
+
+    public static Specification<Payment> createdAtBetweenInclusive(
+            final Instant start,
+            final Instant end) {
+        return (root, query, criteriaBuilder) -> {
+            if (start == null && end == null) {
+                return null;
+            }
+
+            return criteriaBuilder.and(
+                    criteriaBuilder
+                            .greaterThanOrEqualTo(root.get("createdAt"), start),
+                    criteriaBuilder
+                            .lessThanOrEqualTo(root.get("createdAt"), end)
+            );
         };
     }
 
     public static Specification<Payment> createdAtExactly(
             final Instant exactDate) {
-        return (root, query, cb) -> exactDate == null
+        return (root, query, criteriaBuilder) -> exactDate == null
                 ? null
-                : cb.greaterThanOrEqualTo(root.get("createdAt"), exactDate);
+                : criteriaBuilder
+                .greaterThanOrEqualTo(root.get("createdAt"), exactDate);
     }
 
     public static Specification<Payment> buildSpecification(
-            final PaymentFilterRequest filter) {
+            final UUID inquiryRefGuid,
+            final Payment.Status status,
+            final Instant createdAfter,
+            final Instant createdBefore,
+            final Instant createdStart,
+            final Instant createdEnd,
+            final Instant createdExact
+    ) {
         return Specification.allOf(
-                hasGuid(filter.getGuid()),
-                hasInquiryRefId(filter.getInquiryRefId()),
-                hasStatus(filter.getStatus()),
-                createdAtBetween(
-                        filter.getCreatedAtFrom(),
-                        filter.getCreatedAtTo()),
-                createdAtExactly(filter.getExactCreatedAt())
+                hasInquiryRefId(inquiryRefGuid),
+                hasStatus(status),
+                createdAtBetweenExclusive(
+                        createdAfter,
+                        createdBefore
+                ),
+                createdAtBetweenInclusive(
+                        createdStart,
+                        createdEnd
+                ),
+                createdAtExactly(createdExact)
         );
     }
 }

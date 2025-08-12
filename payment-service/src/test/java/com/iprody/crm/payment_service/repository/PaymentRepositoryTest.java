@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class PaymentRepositoryTest {
 
     @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine")
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15-alpine")
             .withDatabaseName("testdb");
 
     @DynamicPropertySource
