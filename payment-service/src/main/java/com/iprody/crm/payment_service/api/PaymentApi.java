@@ -6,6 +6,7 @@ import com.iprody.crm.payment_service.model.dto.PaymentResponseDto;
 import com.iprody.crm.payment_service.model.entity.Payment;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -45,6 +46,14 @@ public interface PaymentApi {
                     + " date range "
                     + "(createdBefore/createdAfter, createdStart/createdEnd or exact date),"
                     + " and sorting by field (default: createdAt DESC)",
+            parameters = {
+                    @Parameter(
+                            name = "X-Trace-Id",
+                            description = "Trace ID",
+                            required = false,
+                            example = "e75d320c-4eb0-4da8-8038-37e8c6f5335a",
+                            in = ParameterIn.HEADER)
+            },
             tags = {"Payment"},
             responses = {
                     @ApiResponse(
@@ -181,6 +190,14 @@ public interface PaymentApi {
             operationId = "findPaymentByGuid",
             summary = "Get payment details by GUID",
             description = "Returns payment details by its unique GUID",
+            parameters = {
+                    @Parameter(
+                            name = "X-Trace-Id",
+                            description = "Trace ID",
+                            required = false,
+                            example = "e75d320c-4eb0-4da8-8038-37e8c6f5335a",
+                            in = ParameterIn.HEADER)
+            },
             tags = {"Payment"},
             responses = {
                     @ApiResponse(
@@ -243,6 +260,14 @@ public interface PaymentApi {
             summary = "Create new payment",
             description = "Creates a new payment transaction with provided details. "
                     + "Returns created payment data",
+            parameters = {
+                    @Parameter(
+                            name = "X-Trace-Id",
+                            description = "Trace ID",
+                            required = false,
+                            example = "e75d320c-4eb0-4da8-8038-37e8c6f5335a",
+                            in = ParameterIn.HEADER)
+            },
             tags = {"Payment"},
             requestBody = @RequestBody(
                     description = "Payment creation data",
@@ -321,6 +346,14 @@ public interface PaymentApi {
             operationId = "deletePayment",
             summary = "Delete payment by GUID",
             description = "Deletes payment by its GUID. Returns no content.",
+            parameters = {
+                    @Parameter(
+                            name = "X-Trace-Id",
+                            description = "Trace ID",
+                            required = false,
+                            example = "e75d320c-4eb0-4da8-8038-37e8c6f5335a",
+                            in = ParameterIn.HEADER)
+            },
             tags = {"Payment"},
             responses = {
                     @ApiResponse(

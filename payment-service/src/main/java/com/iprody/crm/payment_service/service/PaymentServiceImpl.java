@@ -1,6 +1,6 @@
 package com.iprody.crm.payment_service.service;
 
-import com.iprody.crm.payment_service.config.PaginationConfig;
+import com.iprody.crm.payment_service.config.ApplicationPropertiesConfig;
 import com.iprody.crm.payment_service.mapper.PaymentMapper;
 import com.iprody.crm.payment_service.model.dto.PaymentRequestDto;
 import com.iprody.crm.payment_service.model.dto.PaymentResponseDto;
@@ -29,7 +29,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
-    private final PaginationConfig paginationConfig;
+    private final ApplicationPropertiesConfig propertiesConfig;
 
     @Transactional
     @Override
@@ -88,7 +88,7 @@ public class PaymentServiceImpl implements PaymentService {
                         createdExact
                 );
 
-        Page<Payment> page = paymentRepository.findAll(spec, pageable);
+        Page<Payment> page = paymentRepository.findAll(spec, validPageable);
 
         return page.map(paymentMapper::toDto);
     }
@@ -100,16 +100,16 @@ public class PaymentServiceImpl implements PaymentService {
 
     private Pageable validatePageable(final Pageable pageable) {
         int pageSize = pageable.getPageSize() >= 0
-                && paginationConfig.getPageSizes()
+                && propertiesConfig.getPagination().getPageSizes()
                 .contains(pageable.getPageSize())
                 ? pageable.getPageSize()
-                : paginationConfig.getDefaultPageSize();
+                : propertiesConfig.getPagination().getDefaultPageSize();
 
         Sort sort = pageable.getSort();
 
         int pageNumber = pageable.getPageNumber() >= 0
                 ? pageable.getPageNumber()
-                : paginationConfig.getDefaultPageNumber();
+                : propertiesConfig.getPagination().getDefaultPageNumber();
 
         return PageRequest.of(pageNumber, pageSize, sort);
     }

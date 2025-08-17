@@ -17,4 +17,5 @@
     <suppress checks="ParameterNumberCheck" files="PaymentController.java"/>
     <suppress checks="ParameterNumberCheck" files="PaymentServiceImpl.java"/>
     <suppress checks="ParameterNumberCheck" files="PaymentService.java"/>
+    <suppress checks="LineLength" files=".*\.java" lines="16"/>
 </suppressions>

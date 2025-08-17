@@ -11,13 +11,19 @@ services:
       - "5432:5432"
     networks:
       - backend-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d payment_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   app:
     build: .
     container_name: payment-service
     restart: always
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
       - "8080:8080"
       - "8443:8443"
@@ -26,6 +32,9 @@ services:
       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - KAFKA_ENABLED=false
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/payment_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
     networks:
       - backend-network
 

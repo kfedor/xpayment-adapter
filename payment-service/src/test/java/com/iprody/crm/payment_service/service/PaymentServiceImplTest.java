@@ -1,33 +1,20 @@
 package com.iprody.crm.payment_service.service;
 
-import com.iprody.crm.payment_service.config.PaginationConfig;
+import com.iprody.crm.payment_service.config.ApplicationPropertiesConfig;
 import com.iprody.crm.payment_service.mapper.PaymentMapper;
 import com.iprody.crm.payment_service.model.dto.PaymentRequestDto;
 import com.iprody.crm.payment_service.model.dto.PaymentResponseDto;
 import com.iprody.crm.payment_service.model.entity.Payment;
 import com.iprody.crm.payment_service.repository.PaymentRepository;
 import jakarta.persistence.EntityNotFoundException;
-import org.apache.coyote.BadRequestException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -49,14 +36,8 @@ class PaymentServiceImplTest {
     @InjectMocks
     private PaymentServiceImpl paymentService;
 
-    private PaginationConfig paginationConfig;
-
-    @BeforeEach
-    void setUp() {
-        paginationConfig = new PaginationConfig();
-        paginationConfig.setPageSizes(List.of(10, 25, 50));
-        paginationConfig.setDefaultPageNumber(0);
-    }
+    @Mock
+    private ApplicationPropertiesConfig propertiesConfig;
 
     @Test
     void createPayment_WithValidData_ShouldReturnCorrectDto() {
