@@ -1,6 +1,7 @@
 spring:
   application:
     name: xpayment-adapter
+
   kafka:
     bootstrap-servers: kafka:9092
     trusted-packages: com.iprody.crm.xpayment_adapter.dto
@@ -24,6 +25,7 @@ spring:
     port: 5672
     username: guest
     password: guest
+    connection-timeout: 5000
     dlq:
       queue: payment.request.dlq
       exchange: payment.exchange
@@ -73,3 +75,31 @@ logging:
   level:
     root: INFO
     org.springframework: WARN
+
+health:
+  service:
+    poll-delay-ms: 30000
+    snapshot-ttl-ms: 60000
+  xpayment-api:
+    name: xpayment-api
+    kind: VITAL
+    probe-path: ${xpayment.api.charge-status-endpoint}
+    probe-id: 1
+  db:
+    name: postgres
+    kind: VITAL
+    query: SELECT 1
+    query-timeout-sec: 1
+  kafka:
+    name: kafka
+    kind: VITAL
+    bootstrap-servers: ${spring.kafka.bootstrap-servers}
+    timeout-ms: 1000
+  rabbit:
+    name: rabbitmq
+    kind: NECESSARY
+    host: ${spring.rabbitmq.host}
+    port: ${spring.rabbitmq.port}
+    username: ${spring.rabbitmq.username}
+    password: ${spring.rabbitmq.password}
+    timeout-ms: 1000

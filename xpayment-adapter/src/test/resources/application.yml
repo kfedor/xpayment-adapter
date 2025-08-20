@@ -54,7 +54,13 @@ xpayment:
     headers:
       authorization: Authorization
       account: X-Pay-Account
-
   retry:
     maxAttempts: 3
     delayMs: 60000
+  schedule:
+    delay: 60000
+
+health:
+  service:
+    poll-delay-ms: 30000
+    snapshot-ttl-ms: 60000

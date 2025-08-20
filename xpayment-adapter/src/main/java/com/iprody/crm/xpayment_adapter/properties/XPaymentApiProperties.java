@@ -2,12 +2,10 @@ package com.iprody.crm.xpayment_adapter.properties;
 
 import lombok.Getter;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.Base64;
 
-@Slf4j
 @Getter
 @Setter
 @ConfigurationProperties(prefix = "xpayment.api")
