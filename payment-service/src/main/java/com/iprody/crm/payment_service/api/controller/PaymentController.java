@@ -6,7 +6,6 @@ import com.iprody.crm.payment_service.model.dto.PaymentResponseDto;
 import com.iprody.crm.payment_service.model.entity.Payment;
 import com.iprody.crm.payment_service.service.PaymentService;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,7 +29,7 @@ public class PaymentController implements PaymentApi {
             final Instant createdEnd,
             final Instant createdExact,
             final Pageable pageable
-    ) throws BadRequestException {
+    ) {
 
         return paymentService.findPayments(
                 inquiryRefGuid,
@@ -53,11 +52,6 @@ public class PaymentController implements PaymentApi {
     public PaymentResponseDto createPayment(
             final PaymentRequestDto paymentRequestDto) {
         return paymentService.createPayment(paymentRequestDto);
-    }
-
-    @Override
-    public void delete(final UUID guid) {
-        paymentService.delete(guid);
     }
 
 }

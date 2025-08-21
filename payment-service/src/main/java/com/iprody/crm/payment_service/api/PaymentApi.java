@@ -1,6 +1,6 @@
 package com.iprody.crm.payment_service.api;
 
-import com.iprody.crm.payment_service.model.dto.ErrorResponse;
+import com.iprody.crm.payment_service.exception.error.ErrorResponse;
 import com.iprody.crm.payment_service.model.dto.PaymentRequestDto;
 import com.iprody.crm.payment_service.model.dto.PaymentResponseDto;
 import com.iprody.crm.payment_service.model.entity.Payment;
@@ -16,7 +16,6 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.apache.coyote.BadRequestException;
 import org.springdoc.core.converters.models.PageableAsQueryParam;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,7 +23,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,8 +33,16 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import java.time.Instant;
 import java.util.UUID;
 
-@RequestMapping("/api/v1/payments")
+@ApiResponse(
+        responseCode = "500",
+        description = "Internal Server Error",
+        content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ErrorResponse.class)
+        )
+)
 @Tag(name = "Payment", description = "Payment processing API")
+@RequestMapping("/api/v1/payments")
 public interface PaymentApi {
     @Operation(
             operationId = "findPayments",
@@ -50,7 +56,6 @@ public interface PaymentApi {
                     @Parameter(
                             name = "X-Trace-Id",
                             description = "Trace ID",
-                            required = false,
                             example = "e75d320c-4eb0-4da8-8038-37e8c6f5335a",
                             in = ParameterIn.HEADER)
             },
@@ -66,18 +71,40 @@ public interface PaymentApi {
                                             example = """
                                                     {
                                                       "content": [
-                                                        {
-                                                          "id": "123e4567-e89b-12d3-a456-426614174000",
-                                                          "amount": 100.50,
-                                                          "currency": "USD"
-                                                        }
-                                                      ],
-                                                      "pageable": {
-                                                        "pageNumber": 0,
-                                                        "pageSize": 20
-                                                      },
-                                                      "totalElements": 1,
-                                                      "totalPages": 1
+                                                           {
+                                                             "guid": "fa763dcd-5fa9-4642-9662-8dd985c0274b",
+                                                             "inquiryRefId": "65d193df-d438-4874-8916-475434c75830",
+                                                             "amount": 1000.75,
+                                                             "currency": "EUR",
+                                                             "status": "APPROVED",
+                                                             "createdAt": "2025-08-05T08:29:09.002175Z"
+                                                           }
+                                                         ],
+                                                                       "pageable": {
+                                                                         "pageNumber": 0,
+                                                                         "pageSize": 10,
+                                                                         "sort": {
+                                                                           "unsorted": false,
+                                                                           "empty": false,
+                                                                           "sorted": true
+                                                                         },
+                                                                         "offset": 0,
+                                                                         "unpaged": false,
+                                                                         "paged": true
+                                                                       },
+                                                                       "last": true,
+                                                                       "totalElements": 1,
+                                                                       "totalPages": 1,
+                                                                       "numberOfElements": 1,
+                                                                       "first": true,
+                                                                       "size": 10,
+                                                                       "number": 0,
+                                                                       "sort": {
+                                                                         "unsorted": false,
+                                                                         "empty": false,
+                                                                         "sorted": true
+                                                                       },
+                                                                       "empty": false
                                                     }""",
                                             implementation = Page.class
                                     ),
@@ -95,45 +122,12 @@ public interface PaymentApi {
                                     mediaType = "application/json",
                                     schema = @Schema(implementation = ErrorResponse.class)
                             )
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "Payment not found",
-                            content = @Content(
-                                    mediaType = "application/json",
-                                    schema = @Schema(implementation = ErrorResponse.class),
-                                    examples = @ExampleObject(
-                                            value = """
-                                                    {
-                                                      "status": 404,
-                                                      "message": "Not Found: Resource not found",
-                                                      "details": "Payment with ID\s
-                                                        '123e4567-e89b-12d3-a456-426614174000' does not exist"
-                                                    }"""
-                                    )
-                            )
-                    ),
-                    @ApiResponse(
-                            responseCode = "500",
-                            description = "Internal Server Error",
-                            content = @Content(
-                                    mediaType = "application/json",
-                                    schema = @Schema(implementation = ErrorResponse.class),
-                                    examples = @ExampleObject(
-                                            value = """
-                                                    {
-                                                      "status": 500,
-                                                      "message": "Internal Server Error: Unexpected condition",
-                                                      "details": "Database connection timeout (retry after 5s)"
-                                                    }"""
-                                    )
-                            )
                     )
             }
     )
     @PageableAsQueryParam
     @GetMapping
-    default Page<PaymentResponseDto> findPayments(
+    Page<PaymentResponseDto> findPayments(
             @Parameter(description = "Filter by inquiry reference GUID",
                     example = "65d193df-d438-4874-8916-475434c75830")
             @RequestParam(required = false)
@@ -182,9 +176,7 @@ public interface PaymentApi {
                     sort = "createdAt",
                     direction = Sort.Direction.DESC
             ) Pageable pageable
-    ) throws BadRequestException {
-        throw new UnsupportedOperationException("Method must be implemented");
-    }
+    );
 
     @Operation(
             operationId = "findPaymentByGuid",
@@ -194,7 +186,6 @@ public interface PaymentApi {
                     @Parameter(
                             name = "X-Trace-Id",
                             description = "Trace ID",
-                            required = false,
                             example = "e75d320c-4eb0-4da8-8038-37e8c6f5335a",
                             in = ParameterIn.HEADER)
             },
@@ -214,7 +205,7 @@ public interface PaymentApi {
                                                       "amount": 100.50,
                                                       "currency": "USD",
                                                       "status": "COMPLETED",
-                                                      "createdAt": "2023-01-01T00:00:00Z",
+                                                      "createdAt": "2023-01-01T00:00:00Z"
                                                     }"""
                                     )
                             )
@@ -236,10 +227,10 @@ public interface PaymentApi {
                                     examples = @ExampleObject(
                                             value = """
                                                     {
-                                                      "status": 404,
-                                                      "message": "Not Found: Resource not found",
-                                                      "details": "Payment with ID\s
-                                                        '123e4567-e89b-12d3-a456-426614174000' does not exist"
+                                                      "message": "Payment not found for GUID",
+                                                      "details":
+                                                        "Payment with GUID '123e4567-e89b-12d3-a456-426614174000' does not exist",
+                                                      "resourceId": "123e4567-e89b-12d3-a456-426614174000"
                                                     }"""
                                     )
                             )
@@ -247,13 +238,10 @@ public interface PaymentApi {
             }
     )
     @GetMapping("/{guid}")
-    default PaymentResponseDto findPaymentByGuid(
+    PaymentResponseDto findPaymentByGuid(
             @Parameter(description = "Payment GUID", required = true, example = "123e4567-e89b-12d3-a456-426614174000")
-            @PathVariable UUID guid) {
-        throw new UnsupportedOperationException(
-                "Default implementation is not allowed. Override this method in the actual service."
-        );
-    }
+            @PathVariable UUID guid
+    );
 
     @Operation(
             operationId = "createPayment",
@@ -264,7 +252,6 @@ public interface PaymentApi {
                     @Parameter(
                             name = "X-Trace-Id",
                             description = "Trace ID",
-                            required = false,
                             example = "e75d320c-4eb0-4da8-8038-37e8c6f5335a",
                             in = ParameterIn.HEADER)
             },
@@ -295,7 +282,7 @@ public interface PaymentApi {
                                     description = "URI of the created payment",
                                     schema = @Schema(
                                             type = "string",
-                                            example = "/api/payments/123e4567-e89b-12d3-a456-426614174000"
+                                            example = "/api/v1/payments/123e4567-e89b-12d3-a456-426614174000"
                                     )
                             ),
                             content = {
@@ -305,13 +292,13 @@ public interface PaymentApi {
                                             examples = @ExampleObject(
                                                     value = """
                                                             {
-                                                              "id": "123e4567-e89b-12d3-a456-426614174000",
-                                                              "inquiryRefId": "65d193df-d438-4874-8916-475434c75830",
-                                                              "amount": 150.75,
-                                                              "currency": "USD",
-                                                              "status": "RECEIVED",
-                                                              "createdAt": "2023-01-01T00:00:00Z",
-                                                            }"""
+                                                               "id": "123e4567-e89b-12d3-a456-426614174000",
+                                                               "inquiryRefId": "65d193df-d438-4874-8916-475434c75830",
+                                                               "amount": 150.75,
+                                                               "currency": "USD",
+                                                               "status": "RECEIVED",
+                                                               "createdAt": "2023-01-01T00:00:00Z"
+                                                             }"""
                                             )
                                     )
                             }),
@@ -321,65 +308,14 @@ public interface PaymentApi {
                             content = {
                                     @Content(
                                             mediaType = "application/json",
-                                            schema = @Schema(implementation = ErrorResponse.class),
-                                            examples = @ExampleObject(
-                                                    value = """
-                                                            {
-                                                              "status": 400,
-                                                              "message": "Bad Request: Invalid input data ",
-                                                              "details": "Invalid input data"
-                                                            }"""
-                                            )
+                                            schema = @Schema(implementation = ErrorResponse.class)
                                     )
                             })
             }
     )
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    default PaymentResponseDto createPayment(
-            @Valid @org.springframework.web.bind.annotation.RequestBody PaymentRequestDto paymentCreateDto
-    ) {
-        throw new UnsupportedOperationException("Method must be implemented");
-    }
-
-    @Operation(
-            operationId = "deletePayment",
-            summary = "Delete payment by GUID",
-            description = "Deletes payment by its GUID. Returns no content.",
-            parameters = {
-                    @Parameter(
-                            name = "X-Trace-Id",
-                            description = "Trace ID",
-                            required = false,
-                            example = "e75d320c-4eb0-4da8-8038-37e8c6f5335a",
-                            in = ParameterIn.HEADER)
-            },
-            tags = {"Payment"},
-            responses = {
-                    @ApiResponse(
-                            responseCode = "204",
-                            description = "Payment successfully deleted",
-                            content = @Content(schema = @Schema(hidden = true))
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "Payment not found",
-                            content = @Content(
-                                    mediaType = "application/json",
-                                    schema = @Schema(implementation = ErrorResponse.class),
-                                    examples = @ExampleObject(
-                                            value = "{\"status\": 404, \"message\": \"Payment not found\"}"
-                                    )
-                            )
-                    )
-            }
-    )
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @DeleteMapping("/{guid}")
-    default void delete(
-            @Parameter(description = "Payment GUID", required = true, example = "123e4567-e89b-12d3-a456-426614174000")
-            @PathVariable UUID guid
-    ) {
-        throw new UnsupportedOperationException("Method must be implemented");
-    }
+    PaymentResponseDto createPayment(
+            @Valid @org.springframework.web.bind.annotation.RequestBody PaymentRequestDto paymentRequestDto
+    );
 }

@@ -1,16 +1,16 @@
 package com.iprody.crm.payment_service.service;
 
 import com.iprody.crm.payment_service.config.ApplicationPropertiesConfig;
+import com.iprody.crm.payment_service.exception.error.ResourceNotFoundException;
+import com.iprody.crm.payment_service.exception.error.ValidationException;
 import com.iprody.crm.payment_service.mapper.PaymentMapper;
 import com.iprody.crm.payment_service.model.dto.PaymentRequestDto;
 import com.iprody.crm.payment_service.model.dto.PaymentResponseDto;
 import com.iprody.crm.payment_service.model.entity.Payment;
 import com.iprody.crm.payment_service.repository.PaymentRepository;
 import com.iprody.crm.payment_service.repository.specification.PaymentSpecifications;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +19,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 
@@ -34,25 +35,28 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional
     @Override
     public PaymentResponseDto createPayment(final PaymentRequestDto dto) {
+        Instant now = Instant.now();
+
         Payment paymentToSave = paymentMapper.toEntity(dto);
         paymentToSave.setStatus(Payment.Status.PENDING);
-        paymentToSave.setCreatedAt(Instant.now());
-        paymentToSave.setUpdatedAt(Instant.now());
+        paymentToSave.setCreatedAt(now);
+        paymentToSave.setUpdatedAt(now);
         paymentToSave.setTransactionRefId(UUID.randomUUID());
-        Payment savedPayment = paymentRepository.save(paymentToSave);
 
+        Payment savedPayment = paymentRepository.save(paymentToSave);
         return paymentMapper.toDto(savedPayment);
     }
 
     @Override
     public PaymentResponseDto findByGuid(final UUID guid) {
-        Objects.requireNonNull(guid, "GUID must not be null");
-        return paymentRepository
-                .findById(guid)
+        return paymentRepository.findById(guid)
                 .map(paymentMapper::toDto)
-                .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "Payment not found for GUID: " + guid));
+                .orElseThrow(
+                        () -> new ResourceNotFoundException(
+                                "Payment not found for GUID",
+                                guid
+                        )
+                );
     }
 
     @Override
@@ -65,7 +69,7 @@ public class PaymentServiceImpl implements PaymentService {
             final Instant createdEnd,
             final Instant createdExact,
             final Pageable pageable
-    ) throws BadRequestException {
+    ) {
 
         validateDateFilters(
                 createdAfter,
@@ -93,13 +97,8 @@ public class PaymentServiceImpl implements PaymentService {
         return page.map(paymentMapper::toDto);
     }
 
-    @Override
-    public void delete(final UUID guid) {
-        paymentRepository.deleteById(guid);
-    }
-
     private Pageable validatePageable(final Pageable pageable) {
-        int pageSize = pageable.getPageSize() >= 0
+        int pageSize = pageable.getPageSize() > 0
                 && propertiesConfig.getPagination().getPageSizes()
                 .contains(pageable.getPageSize())
                 ? pageable.getPageSize()
@@ -120,27 +119,54 @@ public class PaymentServiceImpl implements PaymentService {
             final Instant start,
             final Instant end,
             final Instant exact
-    ) throws BadRequestException {
-        if (exact != null && (after != null
-                || before != null
-                || start != null
-                || end != null)) {
-            throw new BadRequestException(
-                    "Exact date cannot be combined with other date filters");
+    ) throws ValidationException {
+
+        List<String> errors = new ArrayList<>();
+
+        final boolean hasExact = exact != null;
+        final boolean hasAfterOrBefore = (after != null) || (before != null);
+        final boolean hasStartOrEnd = (start != null) || (end != null);
+        int modes =
+                (hasExact ? 1 : 0)
+                        + (hasAfterOrBefore ? 1 : 0)
+                        + (hasStartOrEnd ? 1 : 0);
+
+        if (modes > 1) {
+            errors.add(
+                    "Date filters are mutually exclusive: "
+                            + "use either 'exact', "
+                            + "or ('after'/'before'), "
+                            + "or ('start' & 'end')."
+            );
         }
 
-        if ((start != null && end == null)
-                || (end != null && start == null)) {
-            throw new BadRequestException(
-                    "Both createdStart and createdEnd "
-                            + "must be provided together");
+        if ((start == null) != (end == null)) {
+            errors.add(
+                    "Both 'start' and 'end'"
+                            + " must be provided together "
+                            + "(start=" + start + ", end=" + end + ")"
+            );
         }
 
-        if (start != null
-                && end != null
-                && !start.isBefore(end)) {
-            throw new BadRequestException(
-                    "createdStart must be before createdEnd");
+        if (start != null && end != null && !start.isBefore(end)) {
+            errors.add(
+                    "'start' must be strictly before 'end' "
+                            + "(start=" + start + ", end=" + end + ")"
+            );
+        }
+
+        if (after != null && before != null && !after.isBefore(before)) {
+            errors.add(
+                    "'after' must be strictly before 'before' "
+                            + "(after=" + after + ", before=" + before + ")"
+            );
+        }
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException(
+                    "Invalid date filter combination",
+                    errors
+            );
         }
     }
 }

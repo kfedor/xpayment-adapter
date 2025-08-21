@@ -1,12 +1,12 @@
 package com.iprody.crm.payment_service.service;
 
 import com.iprody.crm.payment_service.config.ApplicationPropertiesConfig;
+import com.iprody.crm.payment_service.exception.error.ResourceNotFoundException;
 import com.iprody.crm.payment_service.mapper.PaymentMapper;
 import com.iprody.crm.payment_service.model.dto.PaymentRequestDto;
 import com.iprody.crm.payment_service.model.dto.PaymentResponseDto;
 import com.iprody.crm.payment_service.model.entity.Payment;
 import com.iprody.crm.payment_service.repository.PaymentRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,7 +22,10 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class PaymentServiceImplTest {
@@ -173,19 +176,19 @@ class PaymentServiceImplTest {
     }
 
     @Test
-    void findByGuid_WhenPaymentNotExists_ShouldThrowEntityNotFoundException() {
+    void findByGuid_WhenPaymentNotExists_ShouldThrowResourceNotFoundException() {
         UUID guid = UUID.randomUUID();
         when(paymentRepository.findById(guid)).thenReturn(Optional.empty());
 
-        EntityNotFoundException exception = assertThrows(
-                EntityNotFoundException.class,
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
                 () -> paymentService.findByGuid(guid),
-                "Expected EntityNotFoundException when payment not found"
+                "Expected ResourceNotFoundException when payment not found"
         );
 
         assertEquals(
-                "Payment not found for GUID: " + guid,
-                exception.getMessage(),
+                "Payment not found for GUID " + guid,
+                exception.getMessage() + " " + exception.getResourceId(),
                 "Exception message should contain GUID"
         );
         verify(paymentRepository).findById(guid);
