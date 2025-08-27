@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springdoc.core.converters.models.PageableAsQueryParam;
@@ -23,6 +24,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,6 +36,22 @@ import java.time.Instant;
 import java.util.UUID;
 
 @ApiResponse(
+        responseCode = "401",
+        description = "Authentication required. Invalid or missing credentials.",
+        content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ErrorResponse.class)
+        )
+)
+@ApiResponse(
+        responseCode = "403",
+        description = "Forbidden. Authenticated user lacks necessary permissions to access this resource.",
+        content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ErrorResponse.class)
+        )
+)
+@ApiResponse(
         responseCode = "500",
         description = "Internal Server Error",
         content = @Content(
@@ -41,6 +59,7 @@ import java.util.UUID;
                 schema = @Schema(implementation = ErrorResponse.class)
         )
 )
+@SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Payment", description = "Payment processing API")
 @RequestMapping("/api/v1/payments")
 public interface PaymentApi {
@@ -126,6 +145,7 @@ public interface PaymentApi {
             }
     )
     @PageableAsQueryParam
+    @PreAuthorize(value = "hasAnyRole('ADMIN', 'MANAGER')")
     @GetMapping
     Page<PaymentResponseDto> findPayments(
             @Parameter(description = "Filter by inquiry reference GUID",
@@ -237,6 +257,7 @@ public interface PaymentApi {
                     )
             }
     )
+    @PreAuthorize(value = "hasAnyRole('ADMIN', 'MANAGER', 'TEACHER', 'INTERN')")
     @GetMapping("/{guid}")
     PaymentResponseDto findPaymentByGuid(
             @Parameter(description = "Payment GUID", required = true, example = "123e4567-e89b-12d3-a456-426614174000")
@@ -314,6 +335,7 @@ public interface PaymentApi {
             }
     )
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize(value = "hasAnyRole('ADMIN', 'MANAGER')")
     @PostMapping
     PaymentResponseDto createPayment(
             @Valid @org.springframework.web.bind.annotation.RequestBody PaymentRequestDto paymentRequestDto

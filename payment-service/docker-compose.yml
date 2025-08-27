@@ -45,8 +45,11 @@ services:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
     ports:
-      - "8090:8080"
-    command: [ "start-dev" ]
+      - "8081:8081"
+    command:
+      - start-dev
+      - --http-port=8081
+
     networks:
       - backend-network
 

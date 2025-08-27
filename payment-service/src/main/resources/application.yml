@@ -23,17 +23,28 @@ spring:
       spring.json.trusted.packages:
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/iprody
   app:
     pagination:
       page-sizes: [ 10, 25, 50 ]
       default-page-number: 0
     trace-id-header-name: X-Trace-Id
     trace-id-label-name: traceId
+    service:
+      name: payment-service
+    jwt:
+      resource-access-label: resource_access
+      roles-label: roles
   logging:
     config: classpath:config/logback.xml
     level:
       root: info
       org.springframework: info
       com.iprody.userprofile: info
+
 server:
   port: 8080
