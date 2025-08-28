@@ -2,6 +2,7 @@ package com.iprody.crm.xpayment_adapter.kafka;
 
 import com.iprody.crm.xpayment_adapter.dto.ChargeResponseDTO;
 import com.iprody.crm.xpayment_adapter.dto.PaymentInitiationResponseDTO;
+import com.iprody.crm.xpayment_adapter.dto.enums.ChargeStatus;
 import com.iprody.crm.xpayment_adapter.mapper.DtoMapper;
 import com.iprody.crm.xpayment_adapter.properties.KafkaProperties;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,10 @@ public class KafkaResponseProducer {
 
     public void sendResponse(ChargeResponseDTO chargeResponse, UUID requestDtoGuid, UUID requestDtoInquiryRefId) {
         PaymentInitiationResponseDTO responseDTO = dtoMapper.toResponseDTO(chargeResponse, requestDtoGuid, requestDtoInquiryRefId);
+
+        if (responseDTO.status() == ChargeStatus.FAILED) {
+            return;
+        }
 
         log.info("Sending payment response for guid={} to topic={}, status={}",
                 responseDTO.guid(), kafkaProperties.getTopics().getPaymentResponse(), responseDTO.status());

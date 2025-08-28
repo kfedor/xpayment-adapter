@@ -25,4 +25,10 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="2-unique-guid" author="you">
+        <addUniqueConstraint tableName="pending_payment"
+                             columnNames="guid"
+                             constraintName="uk_pending_payment_guid"/>
+    </changeSet>
+
 </databaseChangeLog>

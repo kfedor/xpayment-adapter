@@ -4,6 +4,7 @@ import com.iprody.crm.xpayment_adapter.dto.enums.ChargeStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -13,17 +14,18 @@ import java.util.UUID;
 @Builder
 @Getter
 @AllArgsConstructor
+@NoArgsConstructor
 public class ChargeResponseDTO {
-    private final UUID id;
-    private final BigDecimal amount;
-    private final String currency;
-    private final BigDecimal amountReceived;
-    private final Instant createdAt;
-    private final Instant chargedAt;
-    private final String customer;
-    private final UUID order;
-    private final String receiptEmail;
-    private final ChargeStatus status;
-    private final Map<String, String> metadata;
+    private UUID id;
+    private BigDecimal amount;
+    private String currency;
+    private BigDecimal amountReceived;
+    private Instant createdAt;
+    private Instant chargedAt;
+    private String customer;
+    private UUID order;
+    private String receiptEmail;
+    private ChargeStatus status;
+    private Map<String, String> metadata;
 }
 

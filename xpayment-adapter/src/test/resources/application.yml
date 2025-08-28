@@ -9,6 +9,10 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        interceptor.classes: com.iprody.crm.xpayment_adapter.kafka.mdc.TraceIdProducerInterceptor
+        trace.header: ${xpayment.trace-id.header}
+        trace.mdcKey: ${xpayment.trace-id.mdc-key}
     topics:
       incoming-payments: payment.initiated
       payment-response: payment.response
@@ -59,6 +63,7 @@ xpayment:
     delayMs: 60000
   schedule:
     delay: 60000
+
 
 health:
   service:

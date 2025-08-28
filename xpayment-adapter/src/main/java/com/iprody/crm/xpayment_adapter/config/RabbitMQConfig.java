@@ -1,5 +1,6 @@
 package com.iprody.crm.xpayment_adapter.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iprody.crm.xpayment_adapter.properties.RabbitMQProperties;
 import com.iprody.crm.xpayment_adapter.properties.health.RabbitHealthProperties;
 import com.rabbitmq.client.ConnectionFactory;
@@ -9,6 +10,8 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -33,6 +36,11 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(deadLetterQueue())
                 .to(exchange())
                 .with(rabbitMQProperties.getRoutingKey());
+    }
+
+    @Bean
+    public MessageConverter rabbitMessageConverter(ObjectMapper om) {
+        return new Jackson2JsonMessageConverter(om);
     }
 
     @Bean("healthRabbitClientFactory")

@@ -35,6 +35,7 @@ public class XPaymentClient {
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, this::handleXPaymentError)
                 .bodyToMono(ChargeResponseDTO.class)
+                .switchIfEmpty(Mono.error(new ChargeFailedException("X Payment API returned empty body")))
                 .block();
 
         log.info("X Payment API response: order={}, status={}, chargeId={}",
@@ -45,6 +46,7 @@ public class XPaymentClient {
 
     private Mono<? extends Throwable> handleXPaymentError(ClientResponse response) {
         return response.bodyToMono(String.class)
+                .defaultIfEmpty("")
                 .flatMap(errorBody -> {
                     log.error("X Payment API returned error: {} {}", response.statusCode(), errorBody);
                     return Mono.error(new ChargeFailedException("X Payment API error: " + errorBody));
@@ -61,6 +63,7 @@ public class XPaymentClient {
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, this::handleXPaymentError)
                 .bodyToMono(ChargeResponseDTO.class)
+                .switchIfEmpty(Mono.error(new ChargeFailedException("Empty body on getChargeById")))
                 .block();
     }
 }

@@ -1,0 +1,51 @@
+spring:
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers:localhost:9092}
+    consumer:
+      group-id: xpayment-adapter-it
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    topics:
+      incoming-payments: payment.initiated
+      payment-response: payment.response
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+  rabbitmq:
+    username: guest
+    password: guest
+    dlq:
+      queue: payment.request.dlq
+      exchange: payment.exchange
+      routing-key: payment.request.dlq
+
+xpayment:
+  api:
+    charge-endpoint: /charges
+    charge-status-endpoint: /charges/{id}
+    headers:
+      authorization: Authorization
+      account: X-Pay-Account
+  retry:
+    maxAttempts: 3
+    delayMs: 200
+  trace-id:
+    header: X-Trace-Id
+    mdc-key: traceId
+  schedule:
+    delay: 1000

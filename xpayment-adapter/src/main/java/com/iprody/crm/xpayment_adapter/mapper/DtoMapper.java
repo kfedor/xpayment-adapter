@@ -27,6 +27,6 @@ public interface DtoMapper {
     @Mapping(target = "amount", source = "response.amount")
     @Mapping(target = "currency", source = "response.currency")
     @Mapping(target = "transactionRefId", source = "response.id")
-    @Mapping(target = "status", constant = "PROCESSING")
+    @Mapping(target = "status", source = "response.status")
     PaymentInitiationResponseDTO toResponseDTO(ChargeResponseDTO response, UUID requestDtoGuid, UUID requestDtoInquiryRefId);
 }

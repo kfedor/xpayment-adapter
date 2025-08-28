@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -33,8 +34,8 @@ public class XPaymentApiServiceImpl implements XPaymentApiService {
 
     @Retryable(
             retryFor = RuntimeException.class,
-            maxAttemptsExpression = "${spring.xpayment.retry.maxAttempts}",
-            backoff = @Backoff(delayExpression = "${spring.xpayment.retry.backoff}")
+            maxAttemptsExpression = "${xpayment.retry.maxAttempts}",
+            backoff = @Backoff(delayExpression = "${xpayment.retry.delayMs}")
     )
     @Override
     public ChargeResponseDTO initiatePayment(PaymentInitiationRequestDTO requestDTO) {
@@ -42,6 +43,13 @@ public class XPaymentApiServiceImpl implements XPaymentApiService {
 
         if (log.isTraceEnabled()) {
             log.trace("Initiating payment — full payload: {}", requestDTO);
+        }
+
+        Optional<PendingPaymentEntity> existing = xPaymentRepository.findByGuid(requestDTO.guid());
+        if (existing.isPresent()) {
+            PendingPaymentEntity entity = existing.get();
+            log.info("Duplicate guid={}, skip createCharge(); chargeId={}", requestDTO.guid(), entity.getChargeId());
+            return xPaymentClient.getChargeById(entity.getChargeId());
         }
 
         ChargeRequestDTO chargeRequestDTO = dtoMapper.toChargeRequestDTO(requestDTO);
