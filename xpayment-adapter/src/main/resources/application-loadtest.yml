@@ -1,0 +1,9 @@
+xpayment:
+  api:
+    base-url: http://mockserver:1080
+    username: paymentAgentIprody
+    password: iprodyTestPassword0123
+    account-id: XPAY_TEST_123
+    headers:
+      authorization: Authorization
+      account: X-Pay-Account
