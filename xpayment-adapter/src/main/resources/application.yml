@@ -21,10 +21,10 @@ spring:
       payment-response: payment.response
 
   rabbitmq:
-    host: rabbitmq
-    port: 5672
-    username: guest
-    password: guest
+    host: ${RABBITMQ_HOST:rabbitmq}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
     connection-timeout: 5000
     dlq:
       queue: payment.request.dlq
@@ -32,9 +32,9 @@ spring:
       routing-key: payment.request.dlq
 
   datasource:
-    url: jdbc:postgresql://postgres:5432/xpayment_adapter_db
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${POSTGRES_DB:xpayment_adapter_db}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -50,7 +50,7 @@ spring:
 
 xpayment:
   api:
-    base-url: http://xpayment-api:8020
+    base-url: ${XPAYMENT_API_BASE_URL:http://xpayment-api:8020}
     username: paymentAgentIprody
     password: iprodyTestPassword0123
     account-id: XPAY_TEST_123

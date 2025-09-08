@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xpayment-api
+  labels:
+    app: xpayment-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: xpayment-api
+  template:
+    metadata:
+      labels:
+        app: xpayment-api
+    spec:
+      containers:
+        - name: xpayment-api
+          image: xpayment-api:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
