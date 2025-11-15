@@ -4,13 +4,9 @@ on:
   push:
     branches:
       - develop
-    paths:
-      - 'xpayment-adapter/**'
   pull_request:
     branches:
       - develop
-    paths:
-      - 'xpayment-adapter/**'
 
 jobs:
   build:
@@ -18,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: xpayment-adapter
+        working-directory: .
 
     steps:
       - name: Checkout code
@@ -30,11 +26,11 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Validate & compile with Maven
-        run: ./mvnw clean package
-
       - name: Run Checkstyle
         run: ./mvnw checkstyle:check
+        
+      - name: Validate & compile with Maven
+        run: ./mvnw clean package
 
       - name: Build Docker image
         run: docker build -t xpayment-adapter .
